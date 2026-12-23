@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dihhcpvp_visual_client",
+  "version": "${version}",
+  "name": "dihhcpvp's Visual Client",
+  "description": "A lightweight, cosmetic and HUD-focused client-side visual mod.",
+  "authors": ["dihhcpvp"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.dihhcpvp.visualclient.DihhcpvpVisualClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

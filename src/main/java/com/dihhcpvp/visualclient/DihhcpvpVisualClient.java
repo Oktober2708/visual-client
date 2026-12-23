@@ -4,8 +4,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -42,8 +44,20 @@ public final class DihhcpvpVisualClient implements ClientModInitializer {
     public static Theme theme = Theme.PURPLE;
     static KeyBinding openMenuKey;
 
+    public static int accent() {
+        return Effects.chroma ? Effects.chromaColor() : theme.accent;
+    }
+
     @Override
     public void onInitializeClient() {
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            if (screen instanceof TitleScreen) {
+                ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) -> {
+                    if (Effects.snow) Effects.drawSnow(context, context.getScaledWindowWidth(), context.getScaledWindowHeight());
+                });
+            }
+        });
+
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.dihhcpvp_visual_client.open_menu", InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -59,6 +73,7 @@ public final class DihhcpvpVisualClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player != null && !client.options.hudHidden && client.currentScreen == null) {
+                Effects.draw(drawContext);
                 renderHud(drawContext, false, -1, -1);
             }
         });
@@ -71,7 +86,7 @@ public final class DihhcpvpVisualClient implements ClientModInitializer {
         if (showFps || showCoordinates) {
             int height = 23 + (showFps ? 12 : 0) + (showCoordinates ? 12 : 0);
             panel(context, infoX, infoY, 142, height, t, editing, mouseX, mouseY);
-            context.drawText(client.textRenderer, Text.literal("DIHHCPVP  /  VISUAL"), infoX + 8, infoY + 5, t.accent, false);
+            context.drawText(client.textRenderer, Text.literal("DIHHCPVP  /  VISUAL"), infoX + 8, infoY + 5, accent(), false);
             int y = infoY + 19;
             if (showFps) {
                 context.drawText(client.textRenderer, Text.literal("FPS  " + client.getCurrentFps()), infoX + 8, y, 0xFFFFFFFF, true);
@@ -96,7 +111,7 @@ public final class DihhcpvpVisualClient implements ClientModInitializer {
             int count = client.player.getStatusEffects().size();
             int w = 132;
             panel(context, effectsX, effectsY, w, 28, t, editing, mouseX, mouseY);
-            context.drawText(client.textRenderer, Text.literal("ACTIVE EFFECTS"), effectsX + 8, effectsY + 5, t.accent, true);
+            context.drawText(client.textRenderer, Text.literal("ACTIVE EFFECTS"), effectsX + 8, effectsY + 5, accent(), true);
             context.drawText(client.textRenderer, Text.literal("Currently active: " + count), effectsX + 8, effectsY + 16, 0xFFFFFFFF, false);
         } else if (editing && showPotionEffects) {
             panel(context, effectsX, effectsY, 132, 28, t, true, mouseX, mouseY);
@@ -106,10 +121,10 @@ public final class DihhcpvpVisualClient implements ClientModInitializer {
 
     private static void panel(DrawContext c, int x, int y, int w, int h, Theme t, boolean editing, int mx, int my) {
         c.fill(x, y, x + w, y + h, t.panel);
-        c.fill(x, y, x + 2, y + h, t.accent);
+        c.fill(x, y, x + 2, y + h, accent());
         if (editing) {
             boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
-            int outline = hover ? 0xFFFFFFFF : t.accent;
+            int outline = hover ? 0xFFFFFFFF : accent();
             c.fill(x, y, x + w, y + 1, outline);
             c.fill(x, y + h - 1, x + w, y + h, outline);
             c.fill(x + w - 1, y, x + w, y + h, outline);

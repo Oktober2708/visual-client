@@ -27,7 +27,7 @@ public final class VisualClientScreen extends Screen {
         int top = targetTop + Math.round((1.0f - open) * 24);
         int alpha = Math.min(245, Math.max(0, (int)(open * 245)));
         int panel = (alpha << 24) | (DihhcpvpVisualClient.theme.panel & 0x00FFFFFF);
-        int accent = DihhcpvpVisualClient.theme.accent;
+        int accent = DihhcpvpVisualClient.accent();
 
         context.fill(left, top, left + panelW, top + panelH, panel);
         context.fill(left, top, left + panelW, top + 3, accent);
@@ -45,6 +45,7 @@ public final class VisualClientScreen extends Screen {
 
         context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", left + 16, top + panelH - 18, 0xFFAAA4B8, false);
         super.render(context, mouseX, mouseY, delta);
+        if (Effects.snow) Effects.drawSnow(context, width, height);
     }
 
     private void drawTab(DrawContext c, int x, int y, int w, String label, boolean active, int mx, int my) {
@@ -59,13 +60,16 @@ public final class VisualClientScreen extends Screen {
         drawModule(c, x2, y, "Coordinates", DihhcpvpVisualClient.showCoordinates, mx, my);
         drawModule(c, x1, y + 38, "Keystrokes", DihhcpvpVisualClient.showKeystrokes, mx, my);
         drawModule(c, x2, y + 38, "Potion Effects", DihhcpvpVisualClient.showPotionEffects, mx, my);
-        c.drawText(textRenderer, "Client-side information only. No gameplay advantages.", left + 16, top + 181, 0xFFAAA4B8, false);
+        drawModule(c, x1, y + 76, "Winter Snow", Effects.snow, mx, my);
+        drawModule(c, x2, y + 76, "Mist", Effects.mist, mx, my);
+        drawModule(c, x1, y + 114, "Glass Rain", Effects.rain, mx, my);
+        drawModule(c, x2, y + 114, "Chroma", Effects.chroma, mx, my);
     }
 
     private void drawModule(DrawContext c, int x, int y, String name, boolean enabled, int mx, int my) {
         boolean hover = inside(mx, my, x, y, 145, 29);
         c.fill(x, y, x + 145, y + 29, hover ? 0xFF302B3B : 0xCC24232D);
-        c.fill(x, y, x + 3, y + 29, enabled ? DihhcpvpVisualClient.theme.accent : 0xFF55515E);
+        c.fill(x, y, x + 3, y + 29, enabled ? DihhcpvpVisualClient.accent() : 0xFF55515E);
         c.drawText(textRenderer, name, x + 11, y + 10, 0xFFFFFFFF, false);
         c.fill(x + 112, y + 8, x + 136, y + 21, enabled ? DihhcpvpVisualClient.theme.accentDark : 0xFF514D58);
         c.drawCenteredTextWithShadow(textRenderer, enabled ? "ON" : "OFF", x + 124, y + 11, 0xFFFFFFFF);
@@ -91,7 +95,7 @@ public final class VisualClientScreen extends Screen {
         c.drawText(textRenderer, "Widgets are shown on the game HUD when you close this menu.", left + 16, top + 95, 0xFFAAA4B8, false);
         DihhcpvpVisualClient.renderHud(c, true, mx, my);
         c.fill(left + 16, top + 181, left + 314, top + 205, 0xAA292633);
-        c.drawCenteredTextWithShadow(textRenderer, "CLICK + DRAG HUD PANELS", left + 165, top + 189, DihhcpvpVisualClient.theme.accent);
+        c.drawCenteredTextWithShadow(textRenderer, "CLICK + DRAG HUD PANELS", left + 165, top + 189, DihhcpvpVisualClient.accent());
     }
 
     @Override
@@ -109,6 +113,10 @@ public final class VisualClientScreen extends Screen {
             else if (inside((int)mouseX, (int)mouseY, x2, y, 145, 29)) DihhcpvpVisualClient.showCoordinates = !DihhcpvpVisualClient.showCoordinates;
             else if (inside((int)mouseX, (int)mouseY, x1, y + 38, 145, 29)) DihhcpvpVisualClient.showKeystrokes = !DihhcpvpVisualClient.showKeystrokes;
             else if (inside((int)mouseX, (int)mouseY, x2, y + 38, 145, 29)) DihhcpvpVisualClient.showPotionEffects = !DihhcpvpVisualClient.showPotionEffects;
+            else if (inside((int)mouseX, (int)mouseY, x1, y + 76, 145, 29)) Effects.snow = !Effects.snow;
+            else if (inside((int)mouseX, (int)mouseY, x2, y + 76, 145, 29)) Effects.mist = !Effects.mist;
+            else if (inside((int)mouseX, (int)mouseY, x1, y + 114, 145, 29)) Effects.rain = !Effects.rain;
+            else if (inside((int)mouseX, (int)mouseY, x2, y + 114, 145, 29)) Effects.chroma = !Effects.chroma;
             else return super.mouseClicked(click, doubled);
             return true;
         }

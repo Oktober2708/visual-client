@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "visualclient",
+  "version": "0.1.0",
+  "name": "Visual Client",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.visual.fabric.FabricClient"] },
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.4", "fabric-api": "*" }
+}

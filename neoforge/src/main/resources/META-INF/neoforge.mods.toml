@@ -1,0 +1,12 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="visualclient"
+version="0.1.0"
+displayName="Visual Client"
+[[dependencies.visualclient]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11]"
+side="CLIENT"
